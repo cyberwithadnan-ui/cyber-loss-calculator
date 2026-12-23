@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free cyber loss calculator: estimate how often a cyber event could happen and what it could cost, and see a likely yearly loss range in dollars.">
+<link rel="canonical" href="https://cyberwithadnan.com/cyber-loss-calculator/">
+<title>Cyber Loss Calculator · CyberwithAdnan</title>
+<style>
+:root{--bg:#0d1117;--card:#161d27;--line:#3a4656;--text:#e8ecf1;--muted:#9fb0c3;--gold:#f5c542}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 InterF,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:40px 20px 80px}
+a{color:var(--gold)}
+h1,h2{font-family:AntonF,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.05;margin:0}
+h1{font-size:clamp(42px,8vw,68px)}h2{font-size:34px}
+.serif{font:28px/1.2 ISerif,Georgia,serif;color:var(--gold);margin:12px 0}
+.muted{color:var(--muted);font-size:15px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:22px 0}
+legend{font-weight:700;font-size:19px;float:left;width:100%;margin-bottom:4px}
+fieldset>*{clear:both}
+fieldset.miss legend{color:#ff9d92}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}
+input[type=radio]{width:20px;height:20px;margin:3px 0 0;accent-color:var(--gold);flex:none}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
+.names label{font-size:15px}
+input[type=text]{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
+button{padding:14px 24px;border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:#0d1117;font:inherit;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
+button.alt{background:none;color:var(--text);border-color:var(--line)}
+:focus-visible{outline:3px solid #8cc8ff;outline-offset:3px}
+#result{background:var(--card);border-radius:16px;padding:28px;margin-top:32px}
+#result h2:focus{outline:none}
+#result h3{margin:24px 0 6px;font-size:19px}
+#result li{margin-bottom:10px}
+.approve{color:#7fdc9c}.conditions{color:var(--gold)}.reject{color:#ff9d92}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:16px;font:14px/1.6 ui-monospace,monospace}
+@media(max-width:600px){.names{grid-template-columns:minmax(0,1fr)}#result{padding:20px}}
+select,input[type=number]{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
+.names{margin:10px 0 0;align-items:end}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}
+.stats b{display:block;font-size:28px;line-height:1.2}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--muted)}
+.key i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle}
+#plot{position:relative;margin-top:8px}svg{display:block;width:100%;height:auto;touch-action:pan-y}
+svg text{fill:var(--muted);font:13px InterF,system-ui,sans-serif}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;margin-top:14px}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:10px}}
+</style>
+</head><body><main>
+<p style="margin:0"><a href="https://cyberwithadnan.com/">CyberwithAdnan</a> / <a href="https://cyberwithadnan.com/risk-tools">Risk Tools</a></p>
+<h1 style="margin-top:20px">Cyber Loss Calculator</h1>
+<p class="serif">What could it cost in a year?</p>
+<p>Estimate how often one type of cyber event could happen and what it could cost. The calculator runs 100,000 simulated years and shows the likely range.</p>
+<p class="muted">For education only, not financial, insurance or professional advice. The sample numbers are made up, so replace them with your own. It uses math, not AI, and your numbers stay in your browser.</p>
+<form id="form" novalidate>
+<fieldset><legend>1. What could happen?</legend><label class="muted" for="sc">Pick an example to fill in, then change the numbers.</label><select id="sc"></select></fieldset>
+<fieldset><legend>2. How often could it happen?</legend><div class="muted">Once every how many years? For twice a year, enter 0.5.</div><div class="names">
+<label>Most often<input type="number" id="fHi" min="0.1" step="any"></label><label>Most likely<input type="number" id="fMid" min="0.1" step="any"></label><label>Least often<input type="number" id="fLo" min="0.1" step="any"></label></div></fieldset>
+<fieldset><legend>3. What could one event cost?</legend><div class="muted">In dollars. Include response, downtime, recovery, legal and lost business.</div><div class="names">
+<label>Lowest<input type="number" id="lLo" min="0" step="any"></label><label>Most likely<input type="number" id="lMid" min="0" step="any"></label><label>Highest<input type="number" id="lHi" min="0" step="any"></label></div></fieldset>
+<fieldset><legend>4. What if you add a control?</legend><div class="muted">Optional. Enter 0 for all three to skip this.</div><div class="names">
+<label>Fewer events (%)<input type="number" id="cF" min="0" max="100" step="any"></label><label>Lower cost per event (%)<input type="number" id="cL" min="0" max="100" step="any"></label><label>Control cost per year ($)<input type="number" id="cC" min="0" step="any"></label></div></fieldset>
+<button type="submit">Calculate</button><p id="msg" role="alert"></p></form>
+<section id="result" hidden></section>
+</main><script>
+// Made-up examples: years between events (often, likely, rare), cost (low, likely, high), control (% fewer, % cheaper, yearly cost)
+const S={"Ransomware":[3,10,30,50000,300000,2000000,40,30,25000],"Vendor data breach":[2,6,20,20000,150000,900000,20,30,15000],"Payment fraud by email":[0.5,2,8,5000,40000,250000,60,10,8000],"Cloud data exposure":[3,8,25,30000,200000,1200000,50,20,20000]};
+const IDS=["fHi","fMid","fLo","lLo","lMid","lHi","cF","cL","cC"],$=i=>document.getElementById(i);
+function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+Object.keys(S).forEach(k=>$("sc").append(el("option",k)));
+const fill=()=>{S[$("sc").value].forEach((v,i)=>$(IDS[i]).value=v);$("result").hidden=true};
+function money(n){const s=n<0?"-":"";n=Math.abs(n);const f=(x,u)=>s+"$"+(x<10?x.toFixed(1).replace(/\.0$/,""):Math.round(x))+u;return n>=999.5e6?f(n/1e9,"B"):n>=999500?f(n/1e6,"M"):n>=1000?f(n/1e3,"K"):s+"$"+Math.round(n)}
+const pct=x=>x>0&&x<.01?"under 1%":x<1&&x>.99?"over 99%":Math.round(x*100)+"%";
+// Seeded random numbers, so the same inputs always give the same answer.
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function simulate(v,N=100000){const u=rng(42),norm=()=>Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u());
+ const gam=k=>{const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){const x=norm(),w=(1+c*x)**3;if(w>0&&Math.log(1-u())<x*x/2+d-d*w+d*Math.log(w))return d*w}};
+ // PERT: a bell-like curve between low and high that peaks near the most likely value
+ const pert=(a,m,b)=>{if(b<=a)return a;const x=gam(1+4*(m-a)/(b-a)),y=gam(1+4*(b-m)/(b-a));return a+(b-a)*x/(x+y)};
+ const pois=l=>{let k=0,p=1;const e=Math.exp(-l);while((p*=u())>e)k++;return k};
+ const base=new Float64Array(N),ctl=new Float64Array(N);
+ for(let i=0;i<N;i++){const n=pois(pert(1/v.fLo,1/v.fMid,1/v.fHi));for(let j=0;j<n;j++){const c=pert(v.lLo,v.lMid,v.lHi);base[i]+=c;if(u()>=v.cF/100)ctl[i]+=c*(1-v.cL/100)}}
+ const sum=a=>{a.sort();return{a,mean:a.reduce((x,y)=>x+y,0)/N,q:p=>a[Math.min(N-1,Math.floor(p*N))],over:x=>{let l=0,h=N;while(l<h){const m=l+h>>1;a[m]>x?h=m:l=m+1}return(N-l)/N}}};
+ return{base:sum(base),ctl:sum(ctl)}}
+function check(v){for(const k of IDS)if(!Number.isFinite(v[k])||v[k]<0)return[k,"Enter a number, 0 or higher, in every box."];
+ if(v.fHi<.1)return["fHi","The smallest value for “Most often” is 0.1, or ten times a year."];
+ if(!(v.fHi<=v.fMid&&v.fMid<=v.fLo))return["fMid","Years should go up from “Most often” to “Least often”."];
+ if(!(v.lLo<=v.lMid&&v.lMid<=v.lHi)||v.lHi<=0)return["lMid","Costs should go up from “Lowest” to “Highest”, with the highest above 0."];
+ if(v.cF>100||v.cL>100)return[v.cF>100?"cF":"cL","Percentages can’t be more than 100."]}
+const COL=["#c98500","#3987e5"];
+function nice(m){m/=4;const p=10**Math.floor(Math.log10(m));return[1,1.5,2,2.5,3,4,5,10].find(s=>s*p>=m)*p}
+function chart(series,max){const W=Math.min(640,Math.max(280,innerWidth-80)),H=W<500?250:300,L=46,R=14,T=12,B=46,ns="http://www.w3.org/2000/svg",mk=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x)e.textContent=x;return e};
+ const step=nice(max),X=x=>L+x/(4*step)*(W-L-R),top=Math.min(1,Math.max(.1,Math.ceil(series[0].d.over(0)*10+.2)/10)),Y=p=>T+(1-p/top)*(H-T-B);
+ const s=mk("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Chance of losing more than each amount in one year. The table below has the numbers."});
+ for(let i=0;i<=2;i++){const p=top*i/2;s.append(mk("line",{x1:L,x2:W-R,y1:Y(p),y2:Y(p),stroke:"#2a3340"}),mk("text",{x:L-8,y:Y(p)+4,"text-anchor":"end"},Math.round(p*100)+"%"))}
+ for(let i=0;i<=4;i++)s.append(mk("text",{x:X(i*step),y:H-B+20,"text-anchor":i==4?"end":i?"middle":"start"},money(i*step)));
+ s.append(mk("text",{x:(L+W-R)/2,y:H-6,"text-anchor":"middle"},"Loss in one year"));
+ series.forEach(r=>{let d="";for(let i=0;i<=160;i++){const x=4*step*i/160;d+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(r.d.over(x)).toFixed(1)}s.append(mk("path",{d,fill:"none",stroke:r.c,"stroke-width":2,"stroke-linejoin":"round"}))});
+ const cur=mk("line",{y1:T,y2:H-B,stroke:"#9fb0c3",visibility:"hidden"});s.append(cur);
+ const box=el("div"),tip=el("div");box.id="plot";tip.id="tip";tip.hidden=true;box.append(s,tip);
+ box.onpointermove=e=>{const b=s.getBoundingClientRect(),px=Math.min(W-R,Math.max(L,(e.clientX-b.left)/b.width*W)),x=(px-L)/(W-L-R)*4*step;cur.setAttribute("x1",px);cur.setAttribute("x2",px);cur.setAttribute("visibility","visible");
+  tip.replaceChildren(el("div","More than "+money(x)),...series.map(r=>el("div",`${r.n}: ${pct(r.d.over(x))}`)));tip.hidden=false;const l=px/W*b.width;tip.style.left=(l>b.width/2?l-tip.offsetWidth-10:l+10)+"px"};
+ box.onpointerleave=()=>{tip.hidden=true;cur.setAttribute("visibility","hidden")};return{box,step}}
+function show(v){const r=simulate(v),b=r.base,c=r.ctl,has=v.cF>0||v.cL>0||v.cC>0,save=b.mean-c.mean,net=save-v.cC,name=$("sc").value,o=$("result");
+ const h=el("h2",money(b.mean)+" a year","conditions");h.tabIndex=-1;
+ const stat=(x,t)=>{const d=el("div");d.append(el("b",x),el("span",t,"muted"));return d},st=el("div","","stats"),p90=b.q(.9),p99=b.q(.99);
+ st.append(stat(pct(b.over(0)),"chance of any loss in one year"),stat(money(p90),"or more in the worst 1 in 10 years"),stat(money(p99),"or more in the worst 1 in 100 years"));
+ o.replaceChildren(el("div","Average yearly loss: "+name,"muted"),h,el("p","This is a long-run average. Most single years will be higher or lower, and many may have no loss."),st);
+ const series=[{n:"Today",c:COL[0],d:b}];if(has)series.push({n:"With the control",c:COL[1],d:c});
+ o.append(el("h3","Chance of losing more than each amount"));
+ if(has){const k=el("div","","key");series.forEach(s=>{const x=el("span"),i=el("i");i.style.background=s.c;x.append(i,s.n);k.append(x)});o.append(k)}
+ const ch=chart(series,Math.max(b.q(.995),1));o.append(ch.box);
+ const t=el("table"),row=(g,a)=>{const e=el("tr");a.forEach(x=>e.append(el(g,x)));return e};t.append(row("th",["Loss in one year",...series.map(s=>s.n)]));
+ [0,.5,1,2,3,4].forEach(i=>t.append(row("td",[i?"More than "+money(i*ch.step):"Any loss",...series.map(s=>pct(s.d.over(i*ch.step)))])));
+ const dt=el("details");dt.append(el("summary","Show the numbers as a table"),t);o.append(dt);
+ let line="";if(has){line=`The control cuts the average yearly loss by about ${money(save)} and costs ${money(v.cC)} a year. `+(net>0?`On average, that’s ${money(net)} a year better.`:`On average, it costs ${money(-net)} a year more than it saves. It may still be worth it if it prevents a loss you couldn’t absorb.`);o.append(el("h3","Is the control worth it?"),el("p",line))}
+ const memo=`CYBER LOSS ESTIMATE (draft, needs human review)\nEvent: ${name}\nAverage yearly loss: ${money(b.mean)}\nChance of any loss in one year: ${pct(b.over(0))}\nWorst 1 in 10 years: ${money(p90)} or more\nWorst 1 in 100 years: ${money(p99)} or more\n${line?"\n"+line+"\n":""}\nAssumptions:\n- Once every ${v.fHi} to ${v.fLo} years, most likely ${v.fMid}\n- One event costs ${money(v.lLo)} to ${money(v.lHi)}, most likely ${money(v.lMid)}\n${has?`- Control: ${v.cF}% fewer events, ${v.cL}% lower cost per event\n`:""}- 100,000 simulated years\n\nMade with cyberwithadnan.com`;
+ const m=el("button","Copy summary"),s=el("span","","muted");m.type="button";s.setAttribute("role","status");m.onclick=async()=>{try{await navigator.clipboard.writeText(memo);s.textContent="Summary copied."}catch{s.textContent="Copy was blocked by the browser."}};
+ o.append(el("h3","Before you share it"),el("p","The result is only as good as your estimates. Write down where each number came from, such as past incidents, quotes or your finance team."),m,s);
+ const f=el("p","","muted"),a=el("a","FAIR");a.href="https://www.fairinstitute.org/";a.target="_blank";a.rel="noopener";f.append("A simplified version of the ",a," approach: how often, times how much. Not endorsed by the FAIR Institute.");o.append(f);
+ o.hidden=false;h.focus({preventScroll:true});o.scrollIntoView()}
+$("form").onsubmit=e=>{e.preventDefault();const v={};IDS.forEach(k=>v[k]=$(k).valueAsNumber);const x=check(v);$("msg").textContent=x?x[1]:"";if(x){$("result").hidden=true;$(x[0]).focus();return}show(v)};
+$("form").addEventListener("input",()=>{$("result").hidden=true});$("sc").onchange=fill;fill();
+</script></body></html>
